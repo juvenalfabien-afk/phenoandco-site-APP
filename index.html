@@ -430,6 +430,9 @@ body {
 #hv .hv-txt p{color:var(--ht2);line-height:1.8;font-size:1.04rem;margin:0 0 16px}
 #hv .hv-txt .hv-big{font-family:'Playfair Display',Georgia,serif;font-size:1.35rem;color:var(--ht);line-height:1.5}
 #hv .hv-txt .hv-fin{font-family:'Playfair Display',Georgia,serif;font-style:italic;color:var(--hg2);font-size:1.15rem}
+.hv-more{margin:0 0 16px}.hv-more summary{cursor:pointer;color:var(--hg2);font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}.hv-more summary::-webkit-details-marker{display:none}.hv-more summary::after{content:' ↓';margin-left:6px}.hv-more[open] summary::after{content:' ↑'}.hv-more[open] summary{margin-bottom:10px}
+.hv-txt .hv-bv{color:var(--ht);font-weight:700}
+.hv-txt .hv-sign{font-family:'Playfair Display',Georgia,serif;color:var(--hg2);font-size:1.3rem;font-weight:700;margin-top:-6px}
 .hv-photo{border-radius:20px;overflow:hidden;margin:0 0 26px;aspect-ratio:4/5;background:var(--hn2)}
 .hv-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .hv-photo.hv-wide{aspect-ratio:4/3;margin:0 0 16px}
@@ -3401,7 +3404,9 @@ var HV = (function () {
       h += '<section class="hv-story"><div class="hv-wrap hv-c">' + head('Notre histoire', hi.titre, true) + '</div><div class="hv-wrap"><div class="hv-txt">' +
         (hi.photo ? '<div class="hv-photo"><img src="' + e(hi.photo) + '" alt="L\'intérieur du salon PHENO&amp;CO, 18 rue d\'Alger à Montpellier" loading="lazy" decoding="async"></div>' : '') +
         (hi.intro ? '<p class="hv-big">' + e(hi.intro) + '</p>' : '') + paras(hi.texte) +
-        (hi.fin ? '<p class="hv-fin">' + e(hi.fin) + '</p>' : '') + '</div></div></section>';
+        (hi.suite ? '<details class="hv-more"><summary>Lire la suite de mon histoire</summary>' + paras(hi.suite) + '</details>' : '') +
+        (hi.bienvenue ? '<p class="hv-bv">' + e(hi.bienvenue) + '</p>' : '') +
+        (hi.fin ? '<p class="hv-fin">' + e(hi.fin) + '</p>' : '') + (hi.signature ? '<p class="hv-sign">' + e(hi.signature) + '</p>' : '') + '</div></div></section>';
     }
     if (on(ct)) {
       h += '<section class="hv-cta"><div class="hv-wrap hv-c"><h2>' + e(ct.titre) + '</h2>' + (ct.texte ? '<p>' + e(ct.texte) + '</p>' : '') +
@@ -3426,6 +3431,8 @@ var HV = (function () {
 (function () {
   var root = document.getElementById('hv'); if (!root) return;
   var KEY = 'pnc_site_c', cur = '';
+  // Nouveau parcours de réservation : activé depuis le dashboard (Parcours & tarifs)
+  if (typeof goTo === 'function') { var goOld = goTo; goTo = function (n) { if (n === 1 && window.PARCOURS_ON) { location.href = '/reservation.html'; return; } return goOld.apply(this, arguments); }; }
   try { cur = HV.render(JSON.parse(document.getElementById('hv-seed').textContent)); } catch (e) {}
   function apply(C, raw) {
     if (!C || typeof C !== 'object' || !Object.keys(C).length) return;
@@ -3435,6 +3442,7 @@ var HV = (function () {
     if (g && a.rdv && g.textContent !== a.rdv.toUpperCase()) g.textContent = a.rdv.toUpperCase();
     if (o && a.cowork && o.textContent !== a.cowork.toUpperCase()) o.textContent = a.cowork.toUpperCase();
     window.HV_DEJA = a.deja || '';
+    window.PARCOURS_ON = !!(C.parcours && C.parcours.on);
     var l = document.getElementById('me-login-link'); if (l && !document.getElementById('s0').classList.contains('me-on') && a.deja) l.textContent = a.deja;
     if (seo.titre) document.title = seo.titre;
     var d = document.querySelector('meta[name="description"]'); if (d && seo.desc) d.setAttribute('content', seo.desc);
@@ -3486,7 +3494,7 @@ var HV = (function () {
 // Mise a jour : si une nouvelle version du site est publiee, propose un bouton pour l'afficher
 // (jamais de rechargement force, pour ne pas perdre une reservation en cours). Changer SITE_VERSION a chaque publication.
 (function () {
-  var SITE_VERSION = '2026-11-24-maj1';
+  var SITE_VERSION = '2026-11-28-parcours1';
   var busy = false, last = 0, shown = false;
   function show() {
     if (shown) return; shown = true;
