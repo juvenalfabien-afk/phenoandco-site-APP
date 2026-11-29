@@ -1064,11 +1064,11 @@ var AP_FONTS={classique:{n:'Classique',d:'Playfair + Inter (actuel)',h:"'Playfai
  impact:{n:'Impact',d:'Archivo Black + Inter',h:"'Archivo Black',Impact,sans-serif",b:'Inter,sans-serif',w:400,up:true,g:'Archivo+Black&family=Inter:wght@400;500;600;700;800'},
  elegant:{n:'Élégant',d:'Cormorant + Montserrat',h:"'Cormorant Garamond',Georgia,serif",b:'Montserrat,sans-serif',w:700,up:false,g:'Cormorant+Garamond:wght@600;700&family=Montserrat:wght@500;700;800'},
  vintage:{n:'Vintage',d:'Rye + Abril Fatface + Montserrat (affiche)',h:"Rye,'Abril Fatface',Georgia,serif",r:"'Abril Fatface',Georgia,serif",b:'Montserrat,sans-serif',w:400,up:true,g:'Rye&family=Abril+Fatface&family=Montserrat:wght@500;700;800'}};
-var AP_LAYS={centre:'Logo centré',photo:'Grande photo',duo:'Deux photos',cote:'Logo à gauche',affiche:'Affiche'};
+var AP_LAYS={origine:'Ton accueil d’origine',centre:'Logo centré',photo:'Grande photo',duo:'Deux photos',cote:'Logo à gauche',affiche:'Affiche'};
 var AP_IMG={s1:'/photos/salon-1.jpg',s2:'/photos/salon-2.jpg',f1:'/parcours/img/aadad1c3dae1.jpg',h1:'/parcours/img/fc35aecdedec.jpg',h2:'/parcours/img/7ec23233e825.jpg',f2:'/parcours/img/0db4a1b76f99.jpg'};
 var AP_PHOTOS=[['s1','Salon'],['s2','Salon 2'],['f1','Coupe femme'],['h1','Low Fade'],['h2','Taper'],['f2','Tapered']];
 var AP_ORD_NAMES={eb:'Petite ligne du haut',t1:'Grand titre',t2:'Bandeau doré',tiles:'Les 3 cadres photo',tags:'Étiquettes',handle:'Ton Instagram',btn:'Bouton Prendre rendez-vous'};
-function apDefaults(){return {lay:'centre',logo:true,logoUrl:'',lsize:60,lgap:24,lpos:'centre',bg:'uni',p1:AP_IMG.s1,p2:AP_IMG.s2,dark:55,eb:'Montpellier · Saint-Roch',t1:'À chacun',t2:'son style.',ph:'Toutes les textures. Une même passion.',pal:'nuit',font:'classique',wm:22,tags:'Coupe classique, Barbe, Massage du cuir chevelu, Taper, Soins',handle:'@phenoandco',ts:100,tx:100,abg:'non',pbg:AP_IMG.s1,adark:70,p0:'logo',nb:'2',cbg:'non',ord:['eb','t1','t2','tiles','tags','handle','btn'],fr:{}}}
+function apDefaults(){return {lay:'origine',logo:true,logoUrl:'',lsize:60,lgap:24,lpos:'centre',bg:'uni',p1:AP_IMG.s1,p2:AP_IMG.s2,dark:55,eb:'Montpellier · Saint-Roch',t1:'À chacun',t2:'son style.',ph:'Toutes les textures. Une même passion.',pal:'nuit',font:'classique',wm:22,tags:'Coupe classique, Barbe, Massage du cuir chevelu, Taper, Soins',handle:'@phenoandco',ts:100,tx:100,abg:'non',pbg:AP_IMG.s1,adark:70,p0:'logo',nb:'2',cbg:'non',ord:['eb','t1','t2','tiles','tags','handle','btn'],fr:{}}}
 function apNorm(s){var d=apDefaults();s=s&&typeof s==='object'?s:{};for(var k in d)if(s[k]===undefined||s[k]===null)s[k]=d[k];
  if(!AP_PAL[s.pal])s.pal='nuit';if(!AP_FONTS[s.font])s.font='classique';if(!AP_LAYS[s.lay])s.lay='centre';
  if(!Array.isArray(s.ord)||s.ord.length!==d.ord.length||d.ord.some(function(k){return s.ord.indexOf(k)<0}))s.ord=d.ord;
@@ -1081,7 +1081,7 @@ function apHero(S,o){var P=AP_PAL[S.pal],F=AP_FONTS[S.font],src=o.src,W=o.W||346
  var vars='--bg:'+P.bg+';--ink:'+P.ink+';--mut:'+P.mut+';--acc:'+P.acc+';--onacc:'+P.onacc+';--line:'+P.line+';--bar:'+P.bar+';--fh:'+F.h+';--fb:'+F.b;
  var logoSrc=S.logoUrl?src(S.logoUrl):o.logo,lightBg=apHsl.apply(null,apHex(P.bg))[2]>.5,inv=!S.logoUrl&&lightBg?'filter:invert(1) drop-shadow(0 6px 18px rgba(0,0,0,.15));':'';
  var showBg=S.lay==='cote'?S.cbg==='oui':S.lay!=='affiche'&&(S.lay==='photo'||S.lay==='duo'||S.bg!=='uni');
- var imgs=S.lay==='cote'?[S.pbg]:(S.lay==='duo'&&S.nb=='2')||(S.lay==='centre'&&S.bg==='deux')?[S.p1,S.p2]:[S.p1];
+ var imgs=S.lay==='cote'?[S.pbg]:(S.lay==='duo'&&S.nb=='2')||((S.lay==='centre'||S.lay==='origine')&&S.bg==='deux')?[S.p1,S.p2]:[S.p1];
  var veil='linear-gradient(180deg,rgba('+P.veil+','+(S.dark/200)+') 0%,rgba('+P.veil+','+(S.dark/100)+') 55%,rgba('+P.veil+','+Math.min(1,S.dark/100+.35)+') 100%)';
  var bg=S.lay==='affiche'?(S.abg==='oui'?'<div class="aph-bg"><div class="aph-bgi">'+apPic(S,S.pbg,src(S.pbg))+'</div><div class="aph-veil" style="background:rgba('+P.veil+','+(S.adark/100)+')"></div></div>':'')+'<div class="aph-tex"></div>'
   :showBg?'<div class="aph-bg">'+imgs.map(function(k){return '<div class="aph-bgi">'+apPic(S,k,src(k))+'</div>'}).join('')+'<div class="aph-veil" style="background:'+veil+'"></div></div>':'';
@@ -1091,7 +1091,10 @@ function apHero(S,o){var P=AP_PAL[S.pal],F=AP_FONTS[S.font],src=o.src,W=o.W||346
  var bRdv='<'+tag+' class="aph-btn g"'+(o.real?' data-ap-go="1"':'')+'>'+apEsc((o.rdv||'Prendre rendez-vous').toUpperCase())+'</'+end+'>';
  var btns=bRdv+'<'+tag+' class="aph-btn o"'+(o.real?' data-ap-go="loc"':'')+'>'+apEsc((o.cowork||'Coworking coiffure').toUpperCase())+'</'+end+'>'+(o.real?'<div class="aph-deja"></div>':'');
  var body='';
- if(S.lay==='centre'){
+ if(S.lay==='origine'){
+  var ow=Math.round(Math.min(390*.56,250)*ls/60);
+  body='<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px">'+(S.logo?'<img class="aph-logo" src="'+apEsc(logoSrc)+'" alt="PHENO&amp;CO" style="'+inv+'width:'+ow+'px;max-width:100%;margin-bottom:10px">':'')+'<div style="width:100%;max-width:300px">'+bRdv+'<span class="aph-btn o">'+apEsc((o.cowork||'Coworking coiffure').toUpperCase())+'</span></div><div style="color:var(--acc);text-decoration:underline;font-size:15px;margin-top:6px">'+apEsc(o.deja||'Déjà client ? Retrouve tes infos')+'</div></div>';
+ } else if(S.lay==='centre'){
   var logo=S.logo?'<img class="aph-logo" src="'+apEsc(logoSrc)+'" alt="PHENO&amp;CO" style="'+inv+'width:'+ls+'%;align-self:'+(S.lpos==='gauche'?'flex-start':'center')+'">':'';
   body='<div style="flex:1;display:flex;flex-direction:column;justify-content:'+(S.lpos==='haut'?'flex-start':'center')+';gap:'+S.lgap+'px;text-align:'+(S.lpos==='gauche'?'left':'center')+'">'+logo+'<div>'+title+'</div></div>'+btns;
  } else if(S.lay==='affiche'){
@@ -1175,7 +1178,7 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
     var m = apMapper(pal); if (!m && !MAP) return; MAP = m;
     paintTree(document.documentElement);
     var li = document.getElementById('ap-inv'); if (!li) { li = document.createElement('style'); li.id = 'ap-inv'; li.setAttribute('data-ap', ''); document.head.appendChild(li); }
-    li.textContent = m && apHsl.apply(null, apHex(AP_PAL[pal].bg))[2] > .5 ? 'img[src^="data:image/png"]:not(.aph img),img[src*="/parcours/img/"][src$=".png"],img[src^="parcours/img/"][src$=".png"],img[src*="icon-"],img[src*="logo"]:not(.aph img){filter:invert(1)}' : '';
+    li.textContent = m && apHsl.apply(null, apHex(AP_PAL[pal].bg))[2] > .5 ? 'img[src^="data:image/png"]:not(.aph img),img[src*="/parcours/img/"][src$=".png"],img[src^="parcours/img/"][src$=".png"]{filter:invert(1)}' : '';
     var tc = document.querySelector('meta[name="theme-color"]'); if (tc) { if (tc.__apO == null) tc.__apO = tc.content; tc.content = m ? AP_PAL[pal].bg : tc.__apO; }
     if (!mo && window.MutationObserver) {
       mo = new MutationObserver(function (rs) {
@@ -1198,7 +1201,7 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
   // 3. Accueil
   function css() {
     if (document.getElementById('ap-css')) return; var s = document.createElement('style'); s.id = 'ap-css'; s.setAttribute('data-ap', '');
-    s.textContent = AP_CSS + '#s0.ap-on>.page{position:relative}#s0.ap-on>.page>.body{display:none!important}' +
+    s.textContent = AP_CSS + '#s0.ap-orig>.page{position:relative}#s0.ap-on>.page{position:relative}#s0.ap-on>.page>.body{display:none!important}' +
       '#ap-bg{position:absolute;left:0;right:0;bottom:0;z-index:0;overflow:hidden;pointer-events:none}#ap-bg>.aph-bg,#ap-bg>.aph-tex{position:absolute}' +
       '#ap-hero{position:relative;z-index:1;flex:1;width:100%;max-width:480px;margin:0 auto;padding:8px 22px 8px;box-sizing:border-box;text-align:left}' +
       '#ap-hero .aph-deja{display:flex;justify-content:center}#ap-hero .aph-deja #me-login-link{margin:12px auto 0!important;color:var(--acc)!important}' +
@@ -1206,22 +1209,36 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
     document.head.appendChild(s);
   }
   function moveDeja() { var l = document.getElementById('me-login-link'), d = document.querySelector('#ap-hero .aph-deja'); if (l && d && l.parentNode !== d) d.appendChild(l); }
+  var LOGO0 = null;
+  function origLogo(S) {
+    var lg = document.querySelector('#s0>.page>.body .logo'); if (!lg) return;
+    if (LOGO0 === null) LOGO0 = lg.getAttribute('src');
+    var st = document.getElementById('ap-ocss'); if (!st) { st = document.createElement('style'); st.id = 'ap-ocss'; st.setAttribute('data-ap', ''); document.head.appendChild(st); }
+    if (!S) { if (lg.getAttribute('src') !== LOGO0) lg.setAttribute('src', LOGO0); st.textContent = ''; return; }
+    var want = S.logoUrl || LOGO0; if (lg.getAttribute('src') !== want) lg.setAttribute('src', want);
+    st.textContent = '#s0.ap-orig>.page>.body{position:relative;z-index:1;background:transparent}#s0.ap-orig>.page>.body .logo{' + (S.logo ? 'width:calc(min(56vw,250px) * ' + (S.lsize / 60) + ')!important;max-width:100%!important' : 'display:none!important') + '}';
+  }
   function hero(S, C) {
     var s0 = document.getElementById('s0'), page = s0 && s0.querySelector(':scope>.page'), body = page && page.querySelector('.body'); if (!page || !body) return;
     var hEl = document.getElementById('ap-hero'), bEl = document.getElementById('ap-bg');
-    if (!S) {
-      s0.classList.remove('ap-on'); if (hEl) hEl.remove(); if (bEl) bEl.remove();
-      var l = document.getElementById('me-login-link'), b = body.querySelector('.btns'); if (l && b && l.parentNode !== body) b.parentNode.insertBefore(l, b.nextSibling); return;
+    var orig = S && S.lay === 'origine';
+    if (!S || orig) {
+      s0.classList.remove('ap-on'); if (hEl) hEl.remove();
+      var l = document.getElementById('me-login-link'), b = body.querySelector('.btns'); if (l && b && l.parentNode !== body) b.parentNode.insertBefore(l, b.nextSibling);
     }
+    s0.classList.toggle('ap-orig', !!orig); origLogo(orig ? S : null);
+    if (!S || (orig && (!AP_PAL[S.pal] || (S.bg === 'uni')))) { if (bEl) bEl.remove(); if (!S || orig) return; }
     css(); var a = (C && C.accueil) || {}, lg = body.querySelector('.logo');
     var W = Math.min(page.clientWidth || innerWidth, 480) - 44;
-    var r = apHero(S, { W: W, src: function (u) { return u; }, logo: lg ? lg.src : '', real: true, rdv: a.rdv, cowork: a.cowork });
-    if (!hEl) { hEl = document.createElement('div'); hEl.id = 'ap-hero'; page.insertBefore(hEl, body); hEl.addEventListener('click', function (e) { var g = e.target.closest('[data-ap-go]'); if (g && window.goTo) goTo(g.getAttribute('data-ap-go') === 'loc' ? 'loc' : 1); }); }
+    var r = apHero(S, { W: W, src: function (u) { return u; }, logo: LOGO0 || (lg ? lg.getAttribute('src') : ''), real: true, rdv: a.rdv, cowork: a.cowork });
+    if (!orig) {
+      if (!hEl) { hEl = document.createElement('div'); hEl.id = 'ap-hero'; page.insertBefore(hEl, body); hEl.addEventListener('click', function (e) { var g = e.target.closest('[data-ap-go]'); if (g && window.goTo) goTo(g.getAttribute('data-ap-go') === 'loc' ? 'loc' : 1); }); }
+      hEl.className = 'aph aph-body'; hEl.setAttribute('style', r.vars); hEl.innerHTML = r.body;
+    }
     if (!bEl) { bEl = document.createElement('div'); bEl.id = 'ap-bg'; page.insertBefore(bEl, page.firstChild); }
-    hEl.className = 'aph aph-body'; hEl.setAttribute('style', r.vars); hEl.innerHTML = r.body;
     bEl.className = 'aph'; bEl.setAttribute('style', r.vars); bEl.innerHTML = r.bg;
     var top = s0.querySelector('.top'), th = top ? top.offsetHeight : 0; bEl.style.top = -th + 'px';
-    s0.classList.add('ap-on'); lastW = innerWidth; moveDeja();
+    if (!orig) s0.classList.add('ap-on'); lastW = innerWidth; moveDeja();
   }
   function apply(C) {
     var S = pick(C), k = JSON.stringify(S); if (inited && k === cur) return; cur = k; inited = true;
