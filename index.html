@@ -1156,6 +1156,11 @@ function apMapper(pal){var P=AP_PAL[pal];if(!P||pal==='nuit')return null;
   if(s<.3)return apRgb(B[0],Math.min(s,B[1]),light?cl(1-l):l);
   return null}}
 function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+)\s*)?\)/g,function(m,hx,r,g,b,a){var c=hx?apHex(hx):[+r,+g,+b],n=map(c[0],c[1],c[2]);if(!n)return m;return a!=null?'rgba('+n[0]+','+n[1]+','+n[2]+','+a+')':hx?'#'+n.map(function(v){return ('0'+v.toString(16)).slice(-2)}).join(''):'rgb('+n.join(',')+')'})}
+
+/* Garde le logo toujours visible : il ne passe jamais sous la barre du haut ni hors de l'écran */
+function apKeep(img,lim,s,offY){var go=function(){var r=img.getBoundingClientRect();if(!r.height)return;var t=(img.style.translate||'').split(' '),x=parseFloat(t[0])||0,y=parseFloat(t[1])||0,dx=0,dy=0;
+ if(r.top+offY<lim.top)dy=(lim.top-r.top-offY)/s;if(r.left<lim.left)dx=(lim.left-r.left)/s;else if(r.right>lim.right)dx=(lim.right-r.right)/s;
+ if(dx||dy)img.style.translate=Math.round(x+dx)+'px '+Math.round(y+dy)+'px'};if(img.complete)go();else img.addEventListener('load',go,{once:true})}
 /* ===== Apparence du site (menu « Apparence » du dashboard) : accueil, couleurs et polices ===== */
 (function () {
   var PREV = /[?&]apercu=1\b/.test(location.search), KEY = 'phenoAP', cur = null, mo = null, inited = false;
@@ -1218,6 +1223,11 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
     var want = S.logoUrl || LOGO0; if (lg.getAttribute('src') !== want) lg.setAttribute('src', want);
     st.textContent = '#s0.ap-orig>.page>.body{position:relative;z-index:1;background:transparent}#s0.ap-orig>.page>.body .logo{' + (S.logo ? 'width:calc(min(56vw,250px) * ' + (S.lsize / 60) + ')!important;max-width:100%!important;translate:' + (+S.lx || 0) + 'px ' + (+S.ly || 0) + 'px' : 'display:none!important') + '}';
   }
+  function keepLogo(s0, orig) {
+    var top = s0.querySelector('.top'), sr = s0.getBoundingClientRect(), lim = { top: sr.top + scrollY + (top ? top.offsetHeight : 0) + 6, left: 4, right: innerWidth - 4 };
+    var imgs = orig ? [].slice.call(s0.querySelectorAll(':scope>.page>.body .logo')) : [].slice.call(document.querySelectorAll('#ap-hero .aph-logo,#ap-hero .aph-wm img'));
+    imgs.forEach(function (im) { if (orig) im.style.translate = ''; apKeep(im, lim, 1, scrollY); });
+  }
   function hero(S, C) {
     var s0 = document.getElementById('s0'), page = s0 && s0.querySelector(':scope>.page'), body = page && page.querySelector('.body'); if (!page || !body) return;
     var hEl = document.getElementById('ap-hero'), bEl = document.getElementById('ap-bg');
@@ -1226,7 +1236,7 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
       s0.classList.remove('ap-on'); if (hEl) hEl.remove();
       var l = document.getElementById('me-login-link'), b = body.querySelector('.btns'); if (l && b && l.parentNode !== body) b.parentNode.insertBefore(l, b.nextSibling);
     }
-    s0.classList.toggle('ap-orig', !!orig); origLogo(orig ? S : null);
+    s0.classList.toggle('ap-orig', !!orig); origLogo(orig ? S : null); if (orig) keepLogo(s0, true);
     if (!S || (orig && (!AP_PAL[S.pal] || (S.bg === 'uni')))) { if (bEl) bEl.remove(); if (!S || orig) return; }
     css(); var a = (C && C.accueil) || {}, lg = body.querySelector('.logo');
     var W = Math.min(page.clientWidth || innerWidth, 480) - 44;
@@ -1238,7 +1248,7 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
     if (!bEl) { bEl = document.createElement('div'); bEl.id = 'ap-bg'; page.insertBefore(bEl, page.firstChild); }
     bEl.className = 'aph'; bEl.setAttribute('style', r.vars); bEl.innerHTML = r.bg;
     var top = s0.querySelector('.top'), th = top ? top.offsetHeight : 0; bEl.style.top = -th + 'px';
-    if (!orig) s0.classList.add('ap-on'); lastW = innerWidth; moveDeja();
+    if (!orig) s0.classList.add('ap-on'); lastW = innerWidth; moveDeja(); keepLogo(s0, orig);
   }
   function apply(C) {
     var S = pick(C), k = JSON.stringify(S); if (inited && k === cur) return; cur = k; inited = true;
