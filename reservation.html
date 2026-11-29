@@ -121,7 +121,7 @@ var AP_LAYS={origine:'Ton accueil d’origine',centre:'Logo centré',photo:'Gran
 var AP_IMG={s1:'/photos/salon-1.jpg',s2:'/photos/salon-2.jpg',f1:'/parcours/img/aadad1c3dae1.jpg',h1:'/parcours/img/fc35aecdedec.jpg',h2:'/parcours/img/7ec23233e825.jpg',f2:'/parcours/img/0db4a1b76f99.jpg'};
 var AP_PHOTOS=[['s1','Salon'],['s2','Salon 2'],['f1','Coupe femme'],['h1','Low Fade'],['h2','Taper'],['f2','Tapered']];
 var AP_ORD_NAMES={eb:'Petite ligne du haut',t1:'Grand titre',t2:'Bandeau doré',tiles:'Les 3 cadres photo',tags:'Étiquettes',handle:'Ton Instagram',btn:'Bouton Prendre rendez-vous'};
-function apDefaults(){return {lay:'origine',logo:true,logoUrl:'',lsize:60,lgap:24,lpos:'centre',bg:'uni',p1:AP_IMG.s1,p2:AP_IMG.s2,dark:55,eb:'Montpellier · Saint-Roch',t1:'À chacun',t2:'son style.',ph:'Toutes les textures. Une même passion.',pal:'nuit',font:'classique',wm:22,tags:'Coupe classique, Barbe, Massage du cuir chevelu, Taper, Soins',handle:'@phenoandco',ts:100,tx:100,abg:'non',pbg:AP_IMG.s1,adark:70,p0:'logo',nb:'2',cbg:'non',ord:['eb','t1','t2','tiles','tags','handle','btn'],fr:{}}}
+function apDefaults(){return {lay:'origine',logo:true,logoUrl:'',lsize:60,lgap:24,lpos:'centre',bg:'uni',p1:AP_IMG.s1,p2:AP_IMG.s2,dark:55,eb:'Montpellier · Saint-Roch',t1:'À chacun',t2:'son style.',ph:'Toutes les textures. Une même passion.',pal:'nuit',font:'classique',wm:22,tags:'Coupe classique, Barbe, Massage du cuir chevelu, Taper, Soins',handle:'@phenoandco',ts:100,tx:100,abg:'non',pbg:AP_IMG.s1,adark:70,p0:'logo',nb:'2',cbg:'non',ord:['eb','t1','t2','tiles','tags','handle','btn'],fr:{},lx:0,ly:0}}
 function apNorm(s){var d=apDefaults();s=s&&typeof s==='object'?s:{};for(var k in d)if(s[k]===undefined||s[k]===null)s[k]=d[k];
  if(!AP_PAL[s.pal])s.pal='nuit';if(!AP_FONTS[s.font])s.font='classique';if(!AP_LAYS[s.lay])s.lay='centre';
  if(!Array.isArray(s.ord)||s.ord.length!==d.ord.length||d.ord.some(function(k){return s.ord.indexOf(k)<0}))s.ord=d.ord;
@@ -132,7 +132,7 @@ function apPic(S,u,src,extra){var f=S.fr[u]||{x:50,y:50,z:1};return '<img src="'
 /* o = {W: largeur utile en px, src: u=>adresse, logo: adresse du logo, real: vrais boutons, rdv, cowork} */
 function apHero(S,o){var P=AP_PAL[S.pal],F=AP_FONTS[S.font],src=o.src,W=o.W||346;
  var vars='--bg:'+P.bg+';--ink:'+P.ink+';--mut:'+P.mut+';--acc:'+P.acc+';--onacc:'+P.onacc+';--line:'+P.line+';--bar:'+P.bar+';--fh:'+F.h+';--fb:'+F.b;
- var logoSrc=S.logoUrl?src(S.logoUrl):o.logo,lightBg=apHsl.apply(null,apHex(P.bg))[2]>.5,inv=!S.logoUrl&&lightBg?'filter:invert(1) drop-shadow(0 6px 18px rgba(0,0,0,.15));':'';
+ var logoSrc=S.logoUrl?src(S.logoUrl):o.logo,lightBg=apHsl.apply(null,apHex(P.bg))[2]>.5,inv=!S.logoUrl&&lightBg?'filter:invert(1) drop-shadow(0 6px 18px rgba(0,0,0,.15));':'';inv+='translate:'+(+S.lx||0)+'px '+(+S.ly||0)+'px;';
  var showBg=S.lay==='cote'?S.cbg==='oui':S.lay!=='affiche'&&(S.lay==='photo'||S.lay==='duo'||S.bg!=='uni');
  var imgs=S.lay==='cote'?[S.pbg]:(S.lay==='duo'&&S.nb=='2')||((S.lay==='centre'||S.lay==='origine')&&S.bg==='deux')?[S.p1,S.p2]:[S.p1];
  var veil='linear-gradient(180deg,rgba('+P.veil+','+(S.dark/200)+') 0%,rgba('+P.veil+','+(S.dark/100)+') 55%,rgba('+P.veil+','+Math.min(1,S.dark/100+.35)+') 100%)';
@@ -269,7 +269,7 @@ function apRecolorText(t,map){return t.replace(/#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})
     var st = document.getElementById('ap-ocss'); if (!st) { st = document.createElement('style'); st.id = 'ap-ocss'; st.setAttribute('data-ap', ''); document.head.appendChild(st); }
     if (!S) { if (lg.getAttribute('src') !== LOGO0) lg.setAttribute('src', LOGO0); st.textContent = ''; return; }
     var want = S.logoUrl || LOGO0; if (lg.getAttribute('src') !== want) lg.setAttribute('src', want);
-    st.textContent = '#s0.ap-orig>.page>.body{position:relative;z-index:1;background:transparent}#s0.ap-orig>.page>.body .logo{' + (S.logo ? 'width:calc(min(56vw,250px) * ' + (S.lsize / 60) + ')!important;max-width:100%!important' : 'display:none!important') + '}';
+    st.textContent = '#s0.ap-orig>.page>.body{position:relative;z-index:1;background:transparent}#s0.ap-orig>.page>.body .logo{' + (S.logo ? 'width:calc(min(56vw,250px) * ' + (S.lsize / 60) + ')!important;max-width:100%!important;translate:' + (+S.lx || 0) + 'px ' + (+S.ly || 0) + 'px' : 'display:none!important') + '}';
   }
   function hero(S, C) {
     var s0 = document.getElementById('s0'), page = s0 && s0.querySelector(':scope>.page'), body = page && page.querySelector('.body'); if (!page || !body) return;
