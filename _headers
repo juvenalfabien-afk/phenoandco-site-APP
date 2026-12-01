@@ -1,0 +1,4 @@
+/photos/*
+  Access-Control-Allow-Origin: *
+/parcours/img/*
+  Access-Control-Allow-Origin: *
